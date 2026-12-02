@@ -82,7 +82,7 @@ def token_string(parts: List[str | Dict[str, Any]]) -> Dict[str, Any]:
     for part in parts:
         if isinstance(part, str):
             text_chunks.append(part)
-            pos += len(part)
+            pos += len(part.encode("utf-16-le")) // 2
         else:
             text_chunks.append(OBJ_REPLACE)
             attachments[f"{{{pos}, 1}}"] = part
@@ -589,7 +589,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             "WFWorkflowActionIdentifier": "is.workflow.actions.documentpicker.save",
             "WFWorkflowActionParameters": {
                 "WFInput": var_ref("MediaFile"),
-                "WFAskWhereToSave": False,
+                "WFAskWhereToSave": True,
             },
         }
     )

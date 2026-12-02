@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-shortcut-release
+  cancel-in-progress: false
+
 jobs:
   build-and-sign:
     runs-on: macos-latest
@@ -34,11 +38,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="latest"
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" >/dev/null 2>release_view.err; then
             gh release upload "$TAG" RyoVideo.shortcut --clobber
-          else
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" \
+              -f sha="${GITHUB_SHA}" -F force=true >/dev/null
+            gh release edit "$TAG" --latest
+          elif grep -qi "release not found" release_view.err; then
             gh release create "$TAG" RyoVideo.shortcut \
+              --target "$GITHUB_SHA" \
               --title "Ryo Video Shortcut (Signed)" \
               --notes "File RyoVideo.shortcut đã được ký số tự động trên macOS. Mở trực tiếp trên iPhone (Safari) để thêm vào Apple Shortcuts." \
               --latest
+          else
+            cat release_view.err >&2
+            exit 1
           fi

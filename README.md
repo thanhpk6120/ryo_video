@@ -18,7 +18,7 @@ Tải video không logo, album ảnh / slideshow và nhạc MP3/M4A từ **TikTo
 
 ## Phần 1: Đưa code lên GitHub (chủ repo làm 1 lần duy nhất)
 
-Đẩy 4 file trong thư mục này (`ryo_video.py`, `install.sh`, `cookies.example.txt`, `README.md`) lên nhánh `main` của repo:
+Đẩy toàn bộ các file trong thư mục này (`ryo_video.py`, `build_shortcut.py`, `.github/workflows/build-shortcut.yml`, `install.sh`, `cookies.example.txt`, `README.md`) lên nhánh `main` của repo:
 ```text
 https://github.com/thanhpk6120/ryo_video
 ```
