@@ -1,0 +1,19 @@
+# Netscape HTTP Cookie File
+# LƯU Ý: KHÔNG copy nguyên file mẫu này vào thư mục cookies/ nếu bạn chưa dán cookie thật!
+# Hãy xuất cookies thật từ trình duyệt bằng extension "Get cookies.txt LOCALLY"
+# (Chrome/Edge/Firefox) rồi lưu vào:
+#   On My iPhone > a-Shell > ryo_video > cookies >
+#
+# Bạn có thể đặt file chung tên:
+#   cookies.txt
+#
+# HOẶC tách riêng từng nền tảng (script sẽ tự ưu tiên file riêng nếu có):
+#   instagram.txt
+#   douyin.txt
+#   tiktok.txt
+#   xiaohongshu.txt
+#   facebook.txt
+#   youtube.txt
+#   x.txt
+#   pinterest.txt
+#   threads.txt
