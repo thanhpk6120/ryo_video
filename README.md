@@ -1,12 +1,18 @@
-# Ryo Video for iOS (100% Local · Auto-Bootstrap · Self-Healing)
+# Ryo Video for iOS (100% Local · Cài 1 chạm · Auto-Bootstrap · Self-Healing)
 
 Tải video không logo, album ảnh / slideshow và nhạc MP3/M4A từ **TikTok, Douyin, Xiaohongshu (小红书), YouTube, Instagram (Video/Reels/Story/Carousel), Facebook, X (Twitter), Pinterest, Threads...** chạy **100% local trên iPhone/iPad** (cookie cá nhân không gửi lên server lạ).
 
-- **Cài đặt 2 bước cho người được share:** Cài app `a-Shell` trên App Store → bấm link iCloud Shortcut **`Ryo Video`** → dùng ngay *(lần chạy đầu tự động tải script & cài thư viện, không cần copy file hay gõ lệnh)*.
-- **Gần như không bao giờ phải cập nhật tay:**
-  - **Self-Healing:** Khi TikTok / YouTube / Douyin đổi thuật toán gây lỗi, script tự nâng cấp `yt-dlp` + `gallery-dl` + `ryo_video.py` rồi tự thử tải lại ngay lập tức.
-  - **Auto-Update định kỳ:** Tự làm mới nhẹ sau mỗi 7 ngày.
-  - **Nút `Cập nhật ngay`** sẵn trong menu Shortcut nếu muốn ép cập nhật 1 chạm.
+## Cài đặt nhanh trên iPhone (2 bước — không cần lắp tay)
+
+1. Cài app **a-Shell** (bản đầy đủ, miễn phí) trên App Store.
+2. Mở link sau bằng **Safari trên iPhone** để thêm thẳng Shortcut **`Ryo Video`**:
+   - **Tải `RyoVideo.shortcut` (đã ký số):** https://github.com/thanhpk6120/ryo_video/releases/latest/download/RyoVideo.shortcut
+3. Mở TikTok / YouTube / Douyin / IG / FB → bấm **Share** → chọn **`Ryo Video`** *(lần chạy đầu tự động tải script & cài thư viện trong ~1 phút, từ lần sau chạy thẳng)*.
+
+> **Gần như không bao giờ phải cập nhật tay:**
+> - **Self-Healing:** Khi nền tảng đổi thuật toán gây lỗi, script tự nâng cấp `yt-dlp` + `gallery-dl` + `ryo_video.py` rồi tự thử tải lại ngay lập tức.
+> - **Auto-Update định kỳ:** Tự làm mới nhẹ sau mỗi 7 ngày.
+> - **Nút `Cập nhật ngay`** sẵn trong menu Shortcut nếu muốn ép cập nhật 1 chạm.
 
 ---
 

@@ -1,0 +1,44 @@
+name: Build & Sign iOS Shortcut
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "build_shortcut.py"
+      - ".github/workflows/build-shortcut.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-sign:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate unsigned RyoVideo.shortcut
+        run: python3 build_shortcut.py --output RyoVideo_unsigned.shortcut
+
+      - name: Sign shortcut with Apple shortcuts CLI
+        run: |
+          shortcuts sign \
+            --mode anyone \
+            --input RyoVideo_unsigned.shortcut \
+            --output RyoVideo.shortcut
+          ls -lh RyoVideo.shortcut
+
+      - name: Publish signed shortcut to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" RyoVideo.shortcut --clobber
+          else
+            gh release create "$TAG" RyoVideo.shortcut \
+              --title "Ryo Video Shortcut (Signed)" \
+              --notes "File RyoVideo.shortcut đã được ký số tự động trên macOS. Mở trực tiếp trên iPhone (Safari) để thêm vào Apple Shortcuts." \
+              --latest
+          fi
