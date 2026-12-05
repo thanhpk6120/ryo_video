@@ -790,11 +790,24 @@ def run_download(raw_input: str, mode: str) -> int:
         log.close()
 
 
+VALID_MODES = ("best", "1080", "720", "audio", "album", "update")
+
+
+def normalize_mode(raw_mode: str) -> str:
+    """Cho phép truyền 'best' hoặc 'best - Video tốt nhất' từ List của Apple Shortcuts."""
+    token = (raw_mode or "best").strip().lower().split(" - ", 1)[0].split()[0]
+    if token not in VALID_MODES:
+        raise argparse.ArgumentTypeError(
+            f"Chế độ không hợp lệ: {raw_mode!r}. Hợp lệ: {', '.join(VALID_MODES)}"
+        )
+    return token
+
+
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Ryo Video local downloader for iOS a-Shell")
     parser.add_argument(
         "--mode",
-        choices=["best", "1080", "720", "audio", "album", "update"],
+        type=normalize_mode,
         default="best",
         help="Chế độ: best, 1080, 720, audio (MP3/M4A), album (nhiều ảnh/slideshow), update (cập nhật ngay)",
     )

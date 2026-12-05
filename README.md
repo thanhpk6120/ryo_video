@@ -1,120 +1,104 @@
-# Ryo Video for iOS (100% Local · Cài 1 chạm · Auto-Bootstrap · Self-Healing)
+# Ryo Video for iOS (100% Local · Auto-Bootstrap · Self-Healing)
 
 Tải video không logo, album ảnh / slideshow và nhạc MP3/M4A từ **TikTok, Douyin, Xiaohongshu (小红书), YouTube, Instagram (Video/Reels/Story/Carousel), Facebook, X (Twitter), Pinterest, Threads...** chạy **100% local trên iPhone/iPad** (cookie cá nhân không gửi lên server lạ).
 
-## Cài đặt nhanh trên iPhone (2 bước — không cần lắp tay)
-
-1. Cài app **a-Shell** (bản đầy đủ, miễn phí) trên App Store.
-2. Mở link sau bằng **Safari trên iPhone** để thêm thẳng Shortcut **`Ryo Video`**:
-   - **Tải `RyoVideo.shortcut` (đã ký số):** https://github.com/thanhpk6120/ryo_video/releases/latest/download/RyoVideo.shortcut
-3. Mở TikTok / YouTube / Douyin / IG / FB → bấm **Share** → chọn **`Ryo Video`** *(lần chạy đầu tự động tải script & cài thư viện trong ~1 phút, từ lần sau chạy thẳng)*.
-
-> **Gần như không bao giờ phải cập nhật tay:**
+> **Lưu ý về cài đặt 1 chạm:** Vì Apple chặn ký số `.shortcut` trên máy chủ không màn hình (GitHub Actions), bạn chỉ cần lắp Shortcut **`Ryo Video`** **1 lần duy nhất** trên iPhone theo hướng dẫn song ngữ Anh–Việt bên dưới (hoặc ký trên máy Mac nếu có Mac), rồi bấm **Share → Copy iCloud Link** để dùng và gửi cho người khác cài 2 bước.
 > - **Self-Healing:** Khi nền tảng đổi thuật toán gây lỗi, script tự nâng cấp `yt-dlp` + `gallery-dl` + `ryo_video.py` rồi tự thử tải lại ngay lập tức.
-> - **Auto-Update định kỳ:** Tự làm mới nhẹ sau mỗi 7 ngày.
-> - **Nút `Cập nhật ngay`** sẵn trong menu Shortcut nếu muốn ép cập nhật 1 chạm.
+> - **Auto-Update định kỳ:** Tự làm mới nhẹ sau mỗi 7 ngày, kèm nút **`update - Cập nhật ngay`** trong menu.
 
 ---
 
-## Phần 1: Đưa code lên GitHub (chủ repo làm 1 lần duy nhất)
+## Phần 1: Tạo Shortcut `Ryo Video` trên iPhone (đối chiếu chuẩn giao diện iOS Anh & Việt)
 
-Đẩy toàn bộ các file trong thư mục này (`ryo_video.py`, `build_shortcut.py`, `.github/workflows/build-shortcut.yml`, `install.sh`, `cookies.example.txt`, `README.md`) lên nhánh `main` của repo:
-```text
-https://github.com/thanhpk6120/ryo_video
-```
-Đảm bảo repo ở chế độ **Public** để iPhone có thể tự tải file raw:
-```text
-https://raw.githubusercontent.com/thanhpk6120/ryo_video/main/ryo_video.py
-```
-
----
-
-## Phần 2: Tạo Shortcut `Ryo Video` trên iPhone (làm 1 lần rồi Share iCloud Link)
-
-Mở app **Shortcuts (Phím tắt)** → bấm dấu **`+`** → đặt tên là **`Ryo Video`**.
+Mở app **Shortcuts (Phím tắt)** → bấm dấu **`+`** ở góc trên phải → chạm vào tên ở trên cùng để đổi tên thành **`Ryo Video`**.
 
 ### Bước A: Bật Share Sheet + tự lấy Clipboard
-1. Bấm biểu tượng **`i`** (Thông tin) ở dưới đáy màn hình → bật **`Show in Share Sheet` (Hiển thị trong bảng chia sẻ)**.
-2. Ở đầu Shortcut, tại dòng `Receive [Any] input from [Share Sheet]`, nhấn vào `If there's no input:` → đổi thành **`Get Clipboard`**.
+1. Bấm vào biểu tượng **`i`** ở cạnh dưới màn hình (hoặc chạm vào tên **`Ryo Video`** ở trên cùng → chọn **Details / Chi tiết**) → bật **`Show in Share Sheet` (Hiển thị trong bảng chia sẻ)**.
+2. Quay lại trình soạn thảo, ở dòng đầu tiên **`Receive Any input from Share Sheet`** (`Nhận Bất kỳ đầu vào từ Bảng chia sẻ`), chạm vào chữ **`Continue` (`Tiếp tục`)** ở cuối dòng → đổi thành **`Get Clipboard` (`Lấy bảng nhớ tạm`)**.
 
-### Bước B: Thêm 12 bước theo đúng thứ tự sau
+### Bước B: Thêm các bước theo đúng thứ tự sau
+*(Ghi chú: trong ngoặc đơn là tên hiển thị khi iPhone dùng Tiếng Việt. Với các action của **`a-Shell`**, giao diện luôn giữ tiếng Anh dù iPhone để ngôn ngữ nào.)*
 
-1. **Dictionary** → thêm 6 mục sau (Type = Text):
-   | Key (hiển thị cho bạn chọn) | Value (truyền cho script) |
-   |---|---|
-   | `Video tốt nhất (Best)` | `best` |
-   | `Video 1080p` | `1080` |
-   | `Video 720p` | `720` |
-   | `Album / Ảnh (Slideshow)` | `album` |
-   | `Chỉ tải Nhạc (MP3)` | `audio` |
-   | `Cập nhật ngay (Update)` | `update` |
+1. **`List` (`Danh sách`)** → thêm 6 dòng sau:
+   - `best - Video tốt nhất`
+   - `1080 - Video 1080p`
+   - `720 - Video 720p`
+   - `album - Album / Ảnh`
+   - `audio - Chỉ tải Nhạc (MP3)`
+   - `update - Cập nhật ngay`
 
-2. **Choose from List** → chọn từ `Dictionary` (Prompt: `Ryo Video — Chọn chế độ:`)
-   - **Set Variable** `Mode` to `Chosen Item`
+2. **`Choose from List` (`Chọn từ danh sách`)** → tự nối với **`List` (`Danh sách`)** ở trên.
+   *(Có thể bấm mũi tên **`>`** để sửa Prompt thành `Ryo Video — Chọn chế độ:` nếu thích.)*
 
-3. **If** (`Mode` `is not` `update`) *(chạm vào biến `Mode` → đảm bảo đang ở kiểu **`Text`** để hiện toán tử `is not`)*
-   - **Get URLs from Input** → chọn nguồn là `Shortcut Input`
-   - **Get Item from List** → `First Item` from `URLs`
-   - **If** (`Item from List` `does not have any value`)
-     - **Show Alert** → Title: `Ryo Video`, Message: `Không tìm thấy đường link hợp lệ.` (tắt Cancel Button)
-     - **Stop This Shortcut**
-   - **End If**
-   - **Text** → chèn `[Item from List]` vào khung văn bản *(bắt buộc bọc qua `Text` để bước `Base64 Encode` mã hóa đúng chuỗi đường link, không tự tải trang HTML của URL)*
-   - **Base64 Encode** → Encode `[Text]` → mở mũi tên mở rộng đặt **Line Breaks:** **`None`**
-   - **Set Variable** `UrlB64` to `Base64 Encoded`
-   - **End If**
+3. **`Text` (`Văn bản`)** → chạm vào ô nhập chữ → trên thanh biến phía trên bàn phím chọn **`Shortcut Input` (`Đầu vào phím tắt`)**.
 
-4. **Execute Command** (chọn từ nhóm app **a-Shell**):
-   - **Command** *(bọc trong `sh -c` chuẩn POSIX của `a-Shell`: tự xóa kết quả cũ, tự bootstrap atomic lần đầu, tự chạy và luôn quay lại Shortcuts)*:
+4. **`Base64 Encode` (`Mã hóa Base64`)** → tự nối với **`Text` (`Văn bản`)** ở Bước 3.
+   - Bấm mũi tên **`>`** → mục **Line Breaks (`Ngắt dòng`)** đổi từ `Every 76 Characters` sang **`None` (`Không có`)**.
+
+5. **`Execute Command`** *(gõ `a-Shell` vào ô tìm kiếm, chọn đúng action **`Execute Command`** có icon app **a-Shell**)*:
+   - Chạm vào **`Add` / ô nhập lệnh**, dán nguyên đoạn sau:
      ```text
-     sh -c 'R="${SHORTCUTS:-$HOME/Documents}/ryo_video_result.txt"; F="$HOME/Documents/ryo_video/ryo_video.py"; rm -f "$R"; if [ ! -s "$F" ]; then mkdir -p "$HOME/Documents/ryo_video/cookies" && curl -fsSL "https://raw.githubusercontent.com/thanhpk6120/ryo_video/main/ryo_video.py" -o "$F.tmp" && grep -q "def run_download(" "$F.tmp" && python3 -m py_compile "$F.tmp" && python3 -m pip install --upgrade --prefer-binary yt-dlp gallery-dl && mv -f "$F.tmp" "$F" && date +%s > "$HOME/Documents/ryo_video/.last_update" || { rm -f "$F.tmp"; echo "ERROR: Cài đặt lần đầu thất bại. Kiểm tra mạng hoặc repo GitHub đã Public chưa." > "$R"; exit 1; }; fi; python3 "$F" --mode="[Mode]" --input-b64="[UrlB64]"' ; open shortcuts://
+     sh -c 'R="${SHORTCUTS:-$HOME/Documents}/ryo_video_result.txt"; F="$HOME/Documents/ryo_video/ryo_video.py"; rm -f "$R"; if [ ! -s "$F" ]; then mkdir -p "$HOME/Documents/ryo_video/cookies" && curl -fsSL "https://raw.githubusercontent.com/thanhpk6120/ryo_video/main/ryo_video.py" -o "$F.tmp" && grep -q "def run_download(" "$F.tmp" && python3 -m py_compile "$F.tmp" && python3 -m pip install --upgrade --prefer-binary yt-dlp gallery-dl && mv -f "$F.tmp" "$F" && date +%s > "$HOME/Documents/ryo_video/.last_update" || { rm -f "$F.tmp"; echo "ERROR: Cài đặt lần đầu thất bại. Kiểm tra mạng hoặc repo GitHub." > "$R"; exit 1; }; fi; python3 "$F" --mode="[Chosen Item]" --input-b64="[Base64 Encoded]"' ; open shortcuts://
      ```
-     *(Chèn biến `Mode` vào `[Mode]` và biến `UrlB64` vào `[UrlB64]`. Giữ nguyên dấu nháy đơn `'...'` bọc quanh nội dung `sh -c` và `; open shortcuts://` ở ngoài cùng)*
-   - Mở mũi tên mở rộng của `Execute Command`:
-     - **Open Window:** chọn **`Always`** *(chạy full RAM trong `a-Shell`, không bị iOS ngắt/timeout; lệnh `; open shortcuts://` tự quay lại Shortcuts khi xong)*.
+   - Xóa chữ `[Chosen Item]` rồi chạm thanh biến phía trên bàn phím (hoặc bấm `Select Variable / Chọn biến`) chọn **`Chosen Item` (`Mục đã chọn`)** từ Bước 2.
+   - Xóa chữ `[Base64 Encoded]` rồi chọn biến **`Base64 Encoded` (`Mã hóa Base64`)** từ Bước 4.
+   - Bấm mũi tên **`>`** ngay bên cạnh dòng lệnh:
+     - Mục **`Open Window`** → chọn **`yes`** *(trên a-Shell chỉ có 3 mục `default`, `no`, `yes` — chọn **`yes`** để chạy full RAM không bị iOS ngắt giữa chừng)*.
 
-5. **Wait to Return (Chờ quay lại)** *(bắt buộc đặt ngay sau `Execute Command` để Shortcuts dừng chờ `a-Shell` hoàn tất rồi mới đọc kết quả)*
+6. **`Wait to Return` (`Chờ quay lại`)** *(đặt ngay dưới `Execute Command` để đợi a-Shell tải xong và quay lại Shortcuts)*.
 
-6. **Get File** (từ nhóm app **a-Shell**) → File path: `ryo_video_result.txt`
-   - **Get Text from Input** → từ `File`
-   - **Set Variable** `Result` to `Text`
+7. **`Get File`** *(gõ `a-Shell` vào ô tìm kiếm, chọn đúng **`Get File`** có icon app **a-Shell** — **không** chọn `Get File from Folder` của Tệp/Files)*:
+   - Chạm vào ô **`File`** → nhập: `ryo_video_result.txt`
+   - Bấm mũi tên **`>`** → **TẮT** mục **`Error If Not Found`**.
 
-7. **If** (`Result` `does not have any value`)
-   - **Show Alert** → Title: `Tải thất bại`, Message: `Không nhận được kết quả từ a-Shell. Kiểm tra mạng hoặc xem a-Shell/ryo_video/last.log`
-   - **Stop This Shortcut**
-   - **End If**
+8. **`Get Text from Input` (`Lấy văn bản từ đầu vào`)** → tự nối với **`File`** ở Bước 7.
 
-8. **If** (`Result` `begins with` `ERROR:`)
-   - **Show Alert** → Title: `Tải thất bại`, Message: `[Result]`
-   - **Stop This Shortcut**
-   - **End If**
+9. **`If` (`Nếu`)** → chạm vào ô đầu chọn **`Text` (`Văn bản`)** ở Bước 8 → điều kiện **`does not have any value` (`không có giá trị bất kỳ`)**:
+   - **`Show Alert` (`Hiển thị cảnh báo`)**: nhập `Không nhận được kết quả từ a-Shell. Kiểm tra mạng hoặc xem a-Shell/ryo_video/last.log`
+   - **`Stop This Shortcut` (`Dừng phím tắt này`)**
+   - *(Kéo vào bên trên **`End If` (`Kết thúc Nếu`)**)*
 
-9. **If** (`Result` `begins with` `OK:`)
-   - **Show Alert** → Title: `Ryo Video`, Message: `[Result]` (tắt Cancel Button)
-   - **Stop This Shortcut**
-   - **End If**
+10. **`If` (`Nếu`)** → **`Text` (`Văn bản`)** ở Bước 8 → **`begins with` (`bắt đầu bằng`)** → nhập `ERROR:`:
+    - **`Show Alert` (`Hiển thị cảnh báo`)**: chèn biến **`Text` (`Văn bản`)** ở Bước 8
+    - **`Stop This Shortcut` (`Dừng phím tắt này`)**
 
-10. **Split Text** → Split `[Result]` by `New Lines`
+11. **`If` (`Nếu`)** → **`Text` (`Văn bản`)** ở Bước 8 → **`begins with` (`bắt đầu bằng`)** → nhập `OK:`:
+    - **`Show Alert` (`Hiển thị cảnh báo`)**: chèn biến **`Text` (`Văn bản`)** ở Bước 8
+    - **`Stop This Shortcut` (`Dừng phím tắt này`)**
 
-11. **Repeat with Each** item in `Split Text`:
-    - **If** (`Repeat Item` `has any value`)
-      - **Get File** (từ nhóm app **a-Shell**) → File path: `[Repeat Item]`
-      - **Set Variable** `MediaFile` to `File` *(tránh nhầm với Magic Variable `File` ở Bước 6)*
-      - **If** (`Mode` `is` `audio`) *(đảm bảo `Mode` ở kiểu **`Text`**)*
-        - **Save File** → `[MediaFile]` *(lưu vào `iCloud Drive > Downloads` hoặc `On My iPhone`)*
-      - **Otherwise**
-        - **Save to Photo Album** → `[MediaFile]` to `Recents` *(hoặc album riêng `Ryo Video`)*
-      - **End If**
-    - **End If**
-    - **End Repeat**
+12. **`Split Text` (`Chia nhỏ văn bản`)** → chạm ô đầu chọn **`Text` (`Văn bản`)** ở Bước 8 → chia theo **`New Lines` (`Dòng mới`)**.
 
-12. **Show Notification** → Title: `Ryo Video`, Body: `Đã tải xong!`
+13. **`Repeat with Each` (`Lặp lại với từng mục`)** → lặp qua **`Split Text` (`Văn bản được chia nhỏ`)** ở Bước 12:
+    - *(Kéo các bước sau vào giữa `Repeat with Each` và `End Repeat`)*:
+    - **`If` (`Nếu`)**: **`Repeat Item` (`Mục lặp lại`)** `has any value` (`có giá trị bất kỳ`)
+      - **`Get File`** *(chọn từ nhóm app **`a-Shell`**)* → ô **`File`** chèn **`Repeat Item` (`Mục lặp lại`)**, bấm **`>`** tắt **`Error If Not Found`**.
+      - **`If` (`Nếu`)**: chạm ô đầu → bấm `Select Variable / Chọn biến` → chọn **`Chosen Item` (`Mục đã chọn`)** từ Bước 2 → điều kiện **`begins with` (`bắt đầu bằng`)** → nhập `audio`
+        - **`Save File` (`Lưu tệp`)**: lưu **`File`** *(chọn biến **`File`** của `Get File` ngay trong vòng lặp)*
+      - **`Otherwise` (`Nếu không`)**
+        - **`Save to Photo Album` (`Lưu vào album ảnh`)**: lưu **`File`** *(của `Get File` ngay trong vòng lặp)* vào `Recents` (`Gần đây`)
+      - **`End If`**
+    - **`End If`**
 
-### Bước C: Xuất link iCloud để share cho người khác (cài 2 bước siêu dễ)
+14. **`Show Notification` (`Hiển thị thông báo`)** *(đặt dưới cùng ngoài `End Repeat`)* → nhập `Đã tải xong!`.
+
+### Bước C: Xuất link iCloud để share cho người khác (cài 2 bước)
 Sau khi lắp xong và test thử trên iPhone của bạn → bấm nút **Share → Copy iCloud Link**.
 Khi gửi cho bạn bè, họ **chỉ cần làm đúng 2 bước**:
 1. Tải app **a-Shell** (bản đầy đủ, miễn phí) trên App Store.
-2. Bấm vào **link iCloud Shortcut `Ryo Video`** của bạn → bấm **Add Shortcut** → Share video bất kỳ (lần đầu tiên sẽ tự cài đặt mất ~1 phút, từ lần 2 trở đi chạy thẳng).
+2. Bấm vào **link iCloud Shortcut `Ryo Video`** của bạn → bấm **Add Shortcut** → dùng ngay *(lần chạy đầu tự cài mất ~1 phút)*.
+
+---
+
+## Phần 2: Nếu bạn có máy Mac (tự ký file `.shortcut` trong 10 giây)
+
+Nếu bạn có/mượn được máy Mac có Apple ID, không cần bấm tay trên iPhone:
+```bash
+git clone https://github.com/thanhpk6120/ryo_video.git
+cd ryo_video
+python3 build_shortcut.py --output RyoVideo_unsigned.shortcut
+shortcuts sign --mode anyone --input RyoVideo_unsigned.shortcut --output RyoVideo.shortcut
+```
+Gửi file `RyoVideo.shortcut` qua AirDrop sang iPhone hoặc upload lên GitHub Releases là người khác bấm 1 phát cài luôn.
 
 ---
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 Sinh file Apple Shortcut unsigned (binary plist) cho Ryo Video.
-File output sau đó được ký số trên macOS (GitHub Actions macos-latest) bằng:
+(Để ký số thành file cài 1 chạm trên iOS, chạy trên máy Mac thật:
     shortcuts sign --mode anyone --input RyoVideo_unsigned.shortcut --output RyoVideo.shortcut
+Hoặc lắp nhanh 1 lần trên iPhone theo hướng dẫn trong README.md rồi Share iCloud Link.)
 
 Repo: https://github.com/thanhpk6120/ryo_video
 """
@@ -13,7 +14,7 @@ import argparse
 import plistlib
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 
 
 OBJ_REPLACE = "\uFFFC"
@@ -21,16 +22,6 @@ OBJ_REPLACE = "\uFFFC"
 
 def new_uuid() -> str:
     return str(uuid.uuid4()).upper()
-
-
-def var_ref(name: str, aggrandizements: List[Dict[str, Any]] | None = None) -> Dict[str, Any]:
-    val: Dict[str, Any] = {
-        "Type": "Variable",
-        "VariableName": name,
-    }
-    if aggrandizements:
-        val["Aggrandizements"] = aggrandizements
-    return {"Value": val, "WFSerializationType": "WFTextTokenAttachment"}
 
 
 def output_ref(
@@ -73,8 +64,8 @@ def as_text_aggrandizement() -> List[Dict[str, Any]]:
 
 def token_string(parts: List[str | Dict[str, Any]]) -> Dict[str, Any]:
     """
-    Tạo WFTextTokenString từ danh sách trộn lẫn chuỗi thường và attachment dict
-    (attachment là phần 'Value' của var_ref / output_ref / repeat_item_ref).
+    Tạo WFTextTokenString từ danh sách trộn lẫn chuỗi thường và attachment dict.
+    attachmentsByRange dùng NSRange đếm theo UTF-16 code units.
     """
     text_chunks: List[str] = []
     attachments: Dict[str, Dict[str, Any]] = {}
@@ -96,199 +87,67 @@ def token_string(parts: List[str | Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def dict_text_item(key: str, value: str) -> Dict[str, Any]:
-    return {
-        "WFItemType": 0,  # Text
-        "WFKey": {
-            "Value": {"string": key, "attachmentsByRange": {}},
-            "WFSerializationType": "WFTextTokenString",
-        },
-        "WFValue": {
-            "Value": {"string": value, "attachmentsByRange": {}},
-            "WFSerializationType": "WFTextTokenString",
-        },
-    }
-
-
 def build_ryo_video_shortcut() -> Dict[str, Any]:
     actions: List[Dict[str, Any]] = []
 
-    # 1. Dictionary (6 chế độ)
-    uuid_dict = new_uuid()
+    # 1. List (6 chế độ hiển thị trực tiếp, không cần Dictionary)
+    uuid_list = new_uuid()
     actions.append(
         {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.dictionary",
+            "WFWorkflowActionIdentifier": "is.workflow.actions.list",
             "WFWorkflowActionParameters": {
-                "UUID": uuid_dict,
-                "WFItems": {
-                    "Value": {
-                        "WFDictionaryFieldValueItems": [
-                            dict_text_item("Video tốt nhất (Best)", "best"),
-                            dict_text_item("Video 1080p", "1080"),
-                            dict_text_item("Video 720p", "720"),
-                            dict_text_item("Album / Ảnh (Slideshow)", "album"),
-                            dict_text_item("Chỉ tải Nhạc (MP3)", "audio"),
-                            dict_text_item("Cập nhật ngay (Update)", "update"),
-                        ]
-                    },
-                    "WFSerializationType": "WFDictionaryFieldValue",
-                },
+                "UUID": uuid_list,
+                "WFItems": [
+                    "best - Video tốt nhất",
+                    "1080 - Video 1080p",
+                    "720 - Video 720p",
+                    "album - Album / Ảnh",
+                    "audio - Chỉ tải Nhạc (MP3)",
+                    "update - Cập nhật ngay",
+                ],
             },
         }
     )
 
-    # 2. Choose from List -> Set Variable Mode
+    # 2. Choose from List
     uuid_choose = new_uuid()
     actions.append(
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.choosefromlist",
             "WFWorkflowActionParameters": {
                 "UUID": uuid_choose,
-                "WFInput": output_ref(uuid_dict, "Dictionary"),
+                "WFInput": output_ref(uuid_list, "List"),
                 "WFChooseFromListActionPrompt": "Ryo Video — Chọn chế độ:",
             },
         }
     )
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.setvariable",
-            "WFWorkflowActionParameters": {
-                "WFVariableName": "Mode",
-                "WFInput": output_ref(uuid_choose, "Chosen Item"),
-            },
-        }
-    )
 
-    # 3. If Mode is not "update" -> Get URL -> Validate -> Text -> Base64 Encode (None) -> Set UrlB64
-    grp_not_update = new_uuid()
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
-            "WFWorkflowActionParameters": {
-                "GroupingIdentifier": grp_not_update,
-                "WFControlFlowMode": 0,
-                "WFCondition": 5,  # is not
-                "WFConditionalActionString": "update",
-                "WFInput": {
-                    "Type": "Variable",
-                    "Variable": var_ref("Mode", as_text_aggrandizement()),
-                },
-            },
-        }
-    )
-
-    uuid_urls = new_uuid()
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.detect.link",
-            "WFWorkflowActionParameters": {
-                "UUID": uuid_urls,
-                "WFInput": shortcut_input_ref(),
-            },
-        }
-    )
-
-    uuid_first_url = new_uuid()
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.getitemfromlist",
-            "WFWorkflowActionParameters": {
-                "UUID": uuid_first_url,
-                "WFInput": output_ref(uuid_urls, "URLs"),
-                "WFItemSpecifier": "First Item",
-            },
-        }
-    )
-
-    # Nested If: URL does not have any value -> Alert + Stop
-    grp_no_url = new_uuid()
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
-            "WFWorkflowActionParameters": {
-                "GroupingIdentifier": grp_no_url,
-                "WFControlFlowMode": 0,
-                "WFCondition": 101,  # does not have any value
-                "WFInput": {
-                    "Type": "Variable",
-                    "Variable": output_ref(uuid_first_url, "Item from List"),
-                },
-            },
-        }
-    )
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.alert",
-            "WFWorkflowActionParameters": {
-                "WFAlertActionTitle": "Ryo Video",
-                "WFAlertActionMessage": "Không tìm thấy đường link hợp lệ.",
-                "WFAlertActionCancelButtonShown": False,
-            },
-        }
-    )
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.exit",
-            "WFWorkflowActionParameters": {},
-        }
-    )
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
-            "WFWorkflowActionParameters": {
-                "GroupingIdentifier": grp_no_url,
-                "WFControlFlowMode": 2,
-            },
-        }
-    )
-
-    # Wrap URL in Text so Base64 Encode encodes the URL string, not fetched HTML
-    uuid_url_text = new_uuid()
+    # 3. Text (bọc Shortcut Input để Base64 Encode luôn mã hóa chuỗi văn bản, không fetch HTML)
+    uuid_input_text = new_uuid()
     actions.append(
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.gettext",
             "WFWorkflowActionParameters": {
-                "UUID": uuid_url_text,
-                "WFTextActionText": token_string(
-                    [output_ref(uuid_first_url, "Item from List")["Value"]]
-                ),
+                "UUID": uuid_input_text,
+                "WFTextActionText": token_string([shortcut_input_ref()["Value"]]),
             },
         }
     )
 
+    # 4. Base64 Encode (Line Breaks: None)
     uuid_b64 = new_uuid()
     actions.append(
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.base64encode",
             "WFWorkflowActionParameters": {
                 "UUID": uuid_b64,
-                "WFInput": output_ref(uuid_url_text, "Text"),
+                "WFInput": output_ref(uuid_input_text, "Text"),
                 "WFBase64LineBreakMode": "None",
             },
         }
     )
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.setvariable",
-            "WFWorkflowActionParameters": {
-                "WFVariableName": "UrlB64",
-                "WFInput": output_ref(uuid_b64, "Base64 Encoded"),
-            },
-        }
-    )
 
-    # End If Mode is not update
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
-            "WFWorkflowActionParameters": {
-                "GroupingIdentifier": grp_not_update,
-                "WFControlFlowMode": 2,
-            },
-        }
-    )
-
-    # 4. a-Shell Execute Command (POSIX sh -c atomic bootstrap + run, then open shortcuts://)
+    # 5. a-Shell Execute Command (Open Window: open / yes)
     shell_prefix = (
         "sh -c '"
         'R="${SHORTCUTS:-$HOME/Documents}/ryo_video_result.txt"; '
@@ -312,9 +171,9 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
     cmd_token = token_string(
         [
             shell_prefix,
-            var_ref("Mode", as_text_aggrandizement())["Value"],
+            output_ref(uuid_choose, "Chosen Item", as_text_aggrandizement())["Value"],
             shell_mid,
-            var_ref("UrlB64", as_text_aggrandizement())["Value"],
+            output_ref(uuid_b64, "Base64 Encoded", as_text_aggrandizement())["Value"],
             shell_suffix,
         ]
     )
@@ -325,13 +184,13 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             "WFWorkflowActionParameters": {
                 "ShowWhenRun": False,
                 "keepGoing": True,
-                "openWindow": "open",  # Enum value: open (yes / Always)
+                "openWindow": "open",  # Enum value: open (hiển thị trên UI Shortcuts là "yes")
                 "command": [cmd_token],
             },
         }
     )
 
-    # 5. Wait to Return
+    # 6. Wait to Return
     actions.append(
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.waittoreturn",
@@ -339,7 +198,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         }
     )
 
-    # 6. a-Shell Get File (ryo_video_result.txt) -> Get Text -> Set Variable Result
+    # 7. a-Shell Get File (ryo_video_result.txt, tắt Error If Not Found)
     uuid_res_file = new_uuid()
     actions.append(
         {
@@ -352,6 +211,8 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             },
         }
     )
+
+    # 8. Get Text from Input
     uuid_res_text = new_uuid()
     actions.append(
         {
@@ -362,28 +223,19 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             },
         }
     )
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.setvariable",
-            "WFWorkflowActionParameters": {
-                "WFVariableName": "Result",
-                "WFInput": output_ref(uuid_res_text, "Text"),
-            },
-        }
-    )
 
-    # 7. If Result does not have any value -> Alert + Stop
-    grp_empty_res = new_uuid()
+    # 9. If Text does not have any value -> Alert + Stop
+    grp_empty = new_uuid()
     actions.append(
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": grp_empty_res,
+                "GroupingIdentifier": grp_empty,
                 "WFControlFlowMode": 0,
                 "WFCondition": 101,
                 "WFInput": {
                     "Type": "Variable",
-                    "Variable": var_ref("Result", as_text_aggrandizement()),
+                    "Variable": output_ref(uuid_res_text, "Text"),
                 },
             },
         }
@@ -408,25 +260,25 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": grp_empty_res,
+                "GroupingIdentifier": grp_empty,
                 "WFControlFlowMode": 2,
             },
         }
     )
 
-    # 8. If Result begins with "ERROR:" -> Alert + Stop
-    grp_err_res = new_uuid()
+    # 10. If Text begins with "ERROR:" -> Alert + Stop
+    grp_err = new_uuid()
     actions.append(
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": grp_err_res,
+                "GroupingIdentifier": grp_err,
                 "WFControlFlowMode": 0,
-                "WFCondition": 8,  # begins with
+                "WFCondition": 8,
                 "WFConditionalActionString": "ERROR:",
                 "WFInput": {
                     "Type": "Variable",
-                    "Variable": var_ref("Result", as_text_aggrandizement()),
+                    "Variable": output_ref(uuid_res_text, "Text"),
                 },
             },
         }
@@ -436,9 +288,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             "WFWorkflowActionIdentifier": "is.workflow.actions.alert",
             "WFWorkflowActionParameters": {
                 "WFAlertActionTitle": "Tải thất bại",
-                "WFAlertActionMessage": token_string(
-                    [var_ref("Result", as_text_aggrandizement())["Value"]]
-                ),
+                "WFAlertActionMessage": token_string([output_ref(uuid_res_text, "Text")["Value"]]),
                 "WFAlertActionCancelButtonShown": False,
             },
         }
@@ -453,25 +303,25 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": grp_err_res,
+                "GroupingIdentifier": grp_err,
                 "WFControlFlowMode": 2,
             },
         }
     )
 
-    # 9. If Result begins with "OK:" -> Alert + Stop (update mode)
-    grp_ok_res = new_uuid()
+    # 11. If Text begins with "OK:" -> Alert + Stop (update mode)
+    grp_ok = new_uuid()
     actions.append(
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": grp_ok_res,
+                "GroupingIdentifier": grp_ok,
                 "WFControlFlowMode": 0,
-                "WFCondition": 8,  # begins with
+                "WFCondition": 8,
                 "WFConditionalActionString": "OK:",
                 "WFInput": {
                     "Type": "Variable",
-                    "Variable": var_ref("Result", as_text_aggrandizement()),
+                    "Variable": output_ref(uuid_res_text, "Text"),
                 },
             },
         }
@@ -481,9 +331,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             "WFWorkflowActionIdentifier": "is.workflow.actions.alert",
             "WFWorkflowActionParameters": {
                 "WFAlertActionTitle": "Ryo Video",
-                "WFAlertActionMessage": token_string(
-                    [var_ref("Result", as_text_aggrandizement())["Value"]]
-                ),
+                "WFAlertActionMessage": token_string([output_ref(uuid_res_text, "Text")["Value"]]),
                 "WFAlertActionCancelButtonShown": False,
             },
         }
@@ -498,26 +346,26 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
-                "GroupingIdentifier": grp_ok_res,
+                "GroupingIdentifier": grp_ok,
                 "WFControlFlowMode": 2,
             },
         }
     )
 
-    # 10. Split Text by New Lines
+    # 12. Split Text by New Lines
     uuid_split = new_uuid()
     actions.append(
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.text.split",
             "WFWorkflowActionParameters": {
                 "UUID": uuid_split,
-                "text": var_ref("Result", as_text_aggrandizement()),
+                "text": output_ref(uuid_res_text, "Text"),
                 "WFTextSeparator": "New Lines",
             },
         }
     )
 
-    # 11. Repeat with Each -> Get File -> Save File (audio) / Save to Photo Album
+    # 13. Repeat with Each -> Get File -> Save File (audio) / Save to Photo Album
     grp_repeat = new_uuid()
     actions.append(
         {
@@ -537,7 +385,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             "WFWorkflowActionParameters": {
                 "GroupingIdentifier": grp_has_item,
                 "WFControlFlowMode": 0,
-                "WFCondition": 100,  # has any value
+                "WFCondition": 100,
                 "WFInput": {
                     "Type": "Variable",
                     "Variable": repeat_item_ref(),
@@ -558,15 +406,6 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             },
         }
     )
-    actions.append(
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.setvariable",
-            "WFWorkflowActionParameters": {
-                "WFVariableName": "MediaFile",
-                "WFInput": output_ref(uuid_media_file, "File"),
-            },
-        }
-    )
 
     grp_is_audio = new_uuid()
     actions.append(
@@ -575,11 +414,11 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             "WFWorkflowActionParameters": {
                 "GroupingIdentifier": grp_is_audio,
                 "WFControlFlowMode": 0,
-                "WFCondition": 4,  # is
+                "WFCondition": 8,  # begins with "audio"
                 "WFConditionalActionString": "audio",
                 "WFInput": {
                     "Type": "Variable",
-                    "Variable": var_ref("Mode", as_text_aggrandizement()),
+                    "Variable": output_ref(uuid_choose, "Chosen Item", as_text_aggrandizement()),
                 },
             },
         }
@@ -588,7 +427,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.documentpicker.save",
             "WFWorkflowActionParameters": {
-                "WFInput": var_ref("MediaFile"),
+                "WFInput": output_ref(uuid_media_file, "File"),
                 "WFAskWhereToSave": True,
             },
         }
@@ -598,7 +437,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             "WFWorkflowActionIdentifier": "is.workflow.actions.conditional",
             "WFWorkflowActionParameters": {
                 "GroupingIdentifier": grp_is_audio,
-                "WFControlFlowMode": 1,  # Otherwise
+                "WFControlFlowMode": 1,
             },
         }
     )
@@ -606,7 +445,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.savetocameraroll",
             "WFWorkflowActionParameters": {
-                "WFInput": var_ref("MediaFile"),
+                "WFInput": output_ref(uuid_media_file, "File"),
             },
         }
     )
@@ -640,7 +479,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         }
     )
 
-    # 12. Show Notification
+    # 14. Show Notification
     actions.append(
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
@@ -657,8 +496,8 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         "WFWorkflowHasOutputFallback": False,
         "WFWorkflowHasShortcutInputVariables": True,
         "WFWorkflowIcon": {
-            "WFWorkflowIconGlyphNumber": 59761,  # download icon
-            "WFWorkflowIconStartColor": 4282601983,  # blue
+            "WFWorkflowIconGlyphNumber": 59761,
+            "WFWorkflowIconStartColor": 4282601983,
         },
         "WFWorkflowImportQuestions": [],
         "WFWorkflowInputContentItemClasses": [
