@@ -10,10 +10,10 @@ Tải video không logo, album ảnh / slideshow và nhạc MP3/M4A từ **TikTo
 
 ## Phần 1: Tạo Shortcut `Ryo Video` trên iPhone (đối chiếu chuẩn giao diện iOS Anh & Việt)
 
-Mở app **Shortcuts (Phím tắt)** → bấm dấu **`+`** ở góc trên phải → chạm vào tên ở trên cùng để đổi tên thành **`Ryo Video`**.
+Mở app **Shortcuts (Phím tắt)** → bấm dấu **`+`** ở góc trên phải → chạm vào tên ở trên cùng → chọn **`Rename` (`Đổi tên`)** thành **`Ryo Video`**.
 
 ### Bước A: Bật Share Sheet + tự lấy Clipboard
-1. Bấm vào biểu tượng **`i`** ở cạnh dưới màn hình (hoặc chạm vào tên **`Ryo Video`** ở trên cùng → chọn **Details / Chi tiết**) → bật **`Show in Share Sheet` (Hiển thị trong bảng chia sẻ)**.
+1. Bấm vào biểu tượng **`ⓘ`** ở thanh dưới cùng màn hình → bật **`Show in Share Sheet` (`Hiển thị trong bảng chia sẻ`)** → bấm **`Done` (`Xong`)**.
 2. Quay lại trình soạn thảo, ở dòng đầu tiên **`Receive Any input from Share Sheet`** (`Nhận Bất kỳ đầu vào từ Bảng chia sẻ`), chạm vào chữ **`Continue` (`Tiếp tục`)** ở cuối dòng → đổi thành **`Get Clipboard` (`Lấy bảng nhớ tạm`)**.
 
 ### Bước B: Thêm các bước theo đúng thứ tự sau
@@ -38,12 +38,14 @@ Mở app **Shortcuts (Phím tắt)** → bấm dấu **`+`** ở góc trên ph�
 5. **`Execute Command`** *(gõ `a-Shell` vào ô tìm kiếm, chọn đúng action **`Execute Command`** có icon app **a-Shell**)*:
    - Chạm vào **`Add` / ô nhập lệnh**, dán nguyên đoạn sau:
      ```text
-     sh -c 'R="${SHORTCUTS:-$HOME/Documents}/ryo_video_result.txt"; F="$HOME/Documents/ryo_video/ryo_video.py"; rm -f "$R"; if [ ! -s "$F" ]; then mkdir -p "$HOME/Documents/ryo_video/cookies" && curl -fsSL "https://raw.githubusercontent.com/thanhpk6120/ryo_video/main/ryo_video.py" -o "$F.tmp" && grep -q "def run_download(" "$F.tmp" && python3 -m py_compile "$F.tmp" && python3 -m pip install --upgrade --prefer-binary yt-dlp gallery-dl && mv -f "$F.tmp" "$F" && date +%s > "$HOME/Documents/ryo_video/.last_update" || { rm -f "$F.tmp"; echo "ERROR: Cài đặt lần đầu thất bại. Kiểm tra mạng hoặc repo GitHub." > "$R"; exit 1; }; fi; python3 "$F" --mode="[Chosen Item]" --input-b64="[Base64 Encoded]"' ; open shortcuts://
+     sh -c 'R="${SHORTCUTS:-$HOME/Documents}/ryo_video_result.txt"; F="$HOME/Documents/ryo_video/ryo_video.py"; rm -f "$R"; if [ ! -s "$F" ]; then mkdir -p "$HOME/Documents/ryo_video/cookies" && curl -fsSL "https://raw.githubusercontent.com/thanhpk6120/ryo_video/main/ryo_video.py" -o "$F.tmp" && grep -q "def run_download(" "$F.tmp" && python3 -m py_compile "$F.tmp" && python3 -m pip install --upgrade --prefer-binary yt-dlp gallery-dl && mv -f "$F.tmp" "$F" && date +%s > "$HOME/Documents/ryo_video/.last_update" || { rm -f "$F.tmp"; echo "ERROR: Cài đặt lần đầu thất bại. Kiểm tra mạng hoặc repo GitHub." > "$R"; exit 1; }; fi; python3 "$F" --mode="[Chosen Item]" --input-b64="[Base64 Encoded]"; true' ; open shortcuts://
      ```
    - Xóa chữ `[Chosen Item]` rồi chạm thanh biến phía trên bàn phím (hoặc bấm `Select Variable / Chọn biến`) chọn **`Chosen Item` (`Mục đã chọn`)** từ Bước 2.
    - Xóa chữ `[Base64 Encoded]` rồi chọn biến **`Base64 Encoded` (`Mã hóa Base64`)** từ Bước 4.
-   - Bấm mũi tên **`>`** ngay bên cạnh dòng lệnh:
+   - Bấm mũi tên **`>`** ngay bên cạnh dòng lệnh để mở cài đặt ẩn:
      - Mục **`Open Window`** → chọn **`yes`** *(trên a-Shell chỉ có 3 mục `default`, `no`, `yes` — chọn **`yes`** để chạy full RAM không bị iOS ngắt giữa chừng)*.
+     - Mục **`Keep going after an error`** → **BẬT** *(tránh `a-Shell` dừng ngang khi gặp lỗi)*.
+     - Mục **`Show When Run`** *(nếu có)* → **TẮT**.
 
 6. **`Wait to Return` (`Chờ quay lại`)** *(đặt ngay dưới `Execute Command` để đợi a-Shell tải xong và quay lại Shortcuts)*.
 
@@ -53,31 +55,34 @@ Mở app **Shortcuts (Phím tắt)** → bấm dấu **`+`** ở góc trên ph�
 
 8. **`Get Text from Input` (`Lấy văn bản từ đầu vào`)** → tự nối với **`File`** ở Bước 7.
 
-9. **`If` (`Nếu`)** → chạm vào ô đầu chọn **`Text` (`Văn bản`)** ở Bước 8 → điều kiện **`does not have any value` (`không có giá trị bất kỳ`)**:
-   - Bấm dấu **`×`** ở dòng **`Otherwise` (`Nếu không`)** để xóa nhánh thừa *(hoặc nhớ kéo 2 action dưới vào **giữa `If` và `Otherwise`**, tuyệt đối không thả dưới `Otherwise`)*.
-   - **`Show Alert` (`Hiển thị cảnh báo`)**: nhập `Không nhận được kết quả từ a-Shell. Kiểm tra mạng hoặc xem a-Shell/ryo_video/last.log`
-   - **`Stop This Shortcut` (`Dừng phím tắt này`)**
+9. **`If` (`Nếu`)** → chạm ô đầu → bấm **`Select Variable` (`Chọn biến`)** → chạm thẳng vào viên biến **`Text` (`Văn bản`)** ngay dưới Bước 8 *(tránh chọn nhầm `Text` ở Bước 3)* → điều kiện **`does not have any value` (`không có bất kỳ giá trị nào`)**:
+   - Bấm dấu **`×`** ở dòng **`Otherwise` (`Nếu không`)** để xóa nhánh thừa.
+   - Thêm 2 action sau rồi **kéo-thả lên nằm giữa `If` và `End If`** *(thấy thụt lề vào trong)*:
+     - **`Show Alert` (`Hiển thị cảnh báo`)**: nhập `Không nhận được kết quả từ a-Shell. Kiểm tra mạng hoặc xem a-Shell/ryo_video/last.log`
+     - **`Stop This Shortcut` (`Dừng phím tắt này`)**
 
-10. **`If` (`Nếu`)** → nếu ô đầu tự điền sẵn `If Result` (`Kết quả Nếu`), chạm vào nó → bấm **`Clear` (`Xóa`)** rồi chọn **`Text` (`Văn bản`)** ở Bước 8 → **`begins with` (`bắt đầu bằng`)** → nhập `ERROR:`:
-    - Bấm **`×`** xóa dòng **`Otherwise` (`Nếu không`)** (hoặc kéo vào giữa `If` và `Otherwise`).
-    - **`Show Alert` (`Hiển thị cảnh báo`)**: chèn biến **`Text` (`Văn bản`)** ở Bước 8
-    - **`Stop This Shortcut` (`Dừng phím tắt này`)**
+10. **`If` (`Nếu`)** → nếu ô đầu tự điền sẵn `If Result` (`Kết quả Nếu`), chạm vào nó → bấm **`Clear` (`Xóa`)** → bấm **`Select Variable` (`Chọn biến`)** → chọn **`Text` (`Văn bản`)** ngay dưới Bước 8 → **`begins with` (`bắt đầu bằng`)** → nhập `ERROR:`:
+    - Bấm **`×`** xóa dòng **`Otherwise` (`Nếu không`)**.
+    - Thêm 2 action sau rồi **kéo-thả lên nằm giữa `If` và `End If`**:
+      - **`Show Alert` (`Hiển thị cảnh báo`)**: bấm **`Select Variable` (`Chọn biến`)** chọn **`Text` (`Văn bản`)** ngay dưới Bước 8
+      - **`Stop This Shortcut` (`Dừng phím tắt này`)**
 
-11. **`If` (`Nếu`)** → chạm biến tự điền `If Result` (`Kết quả Nếu`) → **`Clear` (`Xóa`)** → chọn **`Text` (`Văn bản`)** ở Bước 8 → **`begins with` (`bắt đầu bằng`)** → nhập `OK:`:
-    - Bấm **`×`** xóa dòng **`Otherwise` (`Nếu không`)** (hoặc kéo vào giữa `If` và `Otherwise`).
-    - **`Show Alert` (`Hiển thị cảnh báo`)**: chèn biến **`Text` (`Văn bản`)** ở Bước 8
-    - **`Stop This Shortcut` (`Dừng phím tắt này`)**
+11. **`If` (`Nếu`)** → chạm biến tự điền `If Result` (`Kết quả Nếu`) → **`Clear` (`Xóa`)** → **`Select Variable` (`Chọn biến`)** chọn **`Text` (`Văn bản`)** ngay dưới Bước 8 → **`begins with` (`bắt đầu bằng`)** → nhập `OK:`:
+    - Bấm **`×`** xóa dòng **`Otherwise` (`Nếu không`)**.
+    - Thêm 2 action sau rồi **kéo-thả lên nằm giữa `If` và `End If`**:
+      - **`Show Alert` (`Hiển thị cảnh báo`)**: chọn **`Text` (`Văn bản`)** ngay dưới Bước 8
+      - **`Stop This Shortcut` (`Dừng phím tắt này`)**
 
-12. **`Split Text` (`Chia nhỏ văn bản`)** → nếu ô đầu tự điền `If Result` (`Kết quả Nếu`), chạm vào nó → **`Clear` (`Xóa`)** → chọn **`Text` (`Văn bản`)** ở Bước 8 → chia theo **`New Lines` (`Dòng mới`)**.
+12. **`Split Text` (`Chia nhỏ văn bản`)** → nếu ô đầu tự điền `If Result` (`Kết quả Nếu`), chạm vào nó → **`Clear` (`Xóa`)** → **`Select Variable` (`Chọn biến`)** chọn **`Text` (`Văn bản`)** ngay dưới Bước 8 → chia theo **`New Lines` (`Dòng mới`)**.
 
 13. **`Repeat with Each` (`Lặp lại với từng mục`)** → lặp qua **`Split Text` (`Văn bản được chia nhỏ`)** ở Bước 12:
-    - *(Kéo toàn bộ các bước sau vào giữa `Repeat with Each` và `End Repeat`)*:
-    - **`If` (`Nếu`)**: **`Repeat Item` (`Mục lặp lại`)** `has any value` (`có giá trị bất kỳ`) → bấm **`×`** xóa dòng **`Otherwise` (`Nếu không`)** của `If` ngoài này *(hoặc đặt các bước dưới vào giữa `If` và `Otherwise`)*.
+    - *(Toàn bộ các bước dưới đây phải **kéo-thả lên nằm giữa `Repeat with Each` và `End Repeat`**)*:
+    - **`If` (`Nếu`)**: nếu ô đầu tự điền `Repeat Results` (`Kết quả lặp lại`), chạm vào nó → **`Clear` (`Xóa`)** → **`Select Variable` (`Chọn biến`)** → chọn **`Repeat Item` (`Mục lặp lại`)** → điều kiện **`has any value` (`có bất kỳ giá trị nào`)** → bấm **`×`** xóa dòng **`Otherwise` (`Nếu không`)** của `If` ngoài này.
+      - Kéo vào giữa `If` ngoài và `End If` ngoài:
       - **`Get File`** *(chọn từ nhóm app **`a-Shell`**)* → ô **`File`** chèn **`Repeat Item` (`Mục lặp lại`)**, bấm **`>`** tắt **`Error If Not Found`**.
-      - **`If` (`Nếu`)**: chạm vào ô biến đầu (nếu tự điền `File` thì bấm **`Clear` (`Xóa`)** trước) → chọn **`Chosen Item` (`Mục đã chọn`)** từ Bước 2 → **chạm lại vào viên biến `Chosen Item` đó → đổi `Type` (`Loại`) sang `Text` (`Văn bản`)** → chọn điều kiện **`begins with` (`bắt đầu bằng`)** → nhập `audio`
-        - **`Save File` (`Lưu tệp`)**: lưu **`File`** *(chọn biến **`File`** của `Get File` ngay trong vòng lặp)*
-      - **`Otherwise` (`Nếu không`)** *(giữ nguyên `Otherwise` ở `If` trong này)*
-        - **`Save to Photo Album` (`Lưu vào album ảnh`)**: lưu **`File`** *(của `Get File` ngay trong vòng lặp)* vào `Recents` (`Gần đây`)
+      - **`If` (`Nếu`)**: chạm ô biến đầu (nếu tự điền `File` thì bấm **`Clear` (`Xóa`)** trước) → **`Select Variable` (`Chọn biến`)** chọn **`Chosen Item` (`Mục đã chọn`)** từ Bước 2 → **chạm lại vào viên biến `Chosen Item` đó → đổi `Type` (`Loại`) sang `Text` (`Văn bản`)** → chọn điều kiện **`begins with` (`bắt đầu bằng`)** → nhập `audio` *(giữ nguyên dòng `Otherwise` của `If` trong này)*:
+        - Kéo vào giữa **`If`** và **`Otherwise`**: **`Save File` (`Lưu tệp`)** → nếu tự điền `Repeat Results` (`Kết quả lặp lại`), chạm vào → **`Clear` (`Xóa`)** → **`Select Variable` (`Chọn biến`)** → chọn **`File`** ngay dưới `Get File` trong vòng lặp.
+        - Kéo vào giữa **`Otherwise`** và **`End If`**: **`Save to Photo Album` (`Lưu vào album ảnh`)** → nếu tự điền `Repeat Results`, chạm vào → **`Clear` (`Xóa`)** → **`Select Variable` (`Chọn biến`)** → chọn **`File`** ngay dưới `Get File` trong vòng lặp → lưu vào `Recents` (`Gần đây`).
       - **`End If`**
     - **`End If`**
 

@@ -166,7 +166,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         'python3 "$F" --mode="'
     )
     shell_mid = '" --input-b64="'
-    shell_suffix = "\"' ; open shortcuts://"
+    shell_suffix = "; true\"' ; open shortcuts://"
 
     cmd_token = token_string(
         [
