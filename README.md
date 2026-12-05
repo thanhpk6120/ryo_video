@@ -54,27 +54,29 @@ Mở app **Shortcuts (Phím tắt)** → bấm dấu **`+`** ở góc trên ph�
 8. **`Get Text from Input` (`Lấy văn bản từ đầu vào`)** → tự nối với **`File`** ở Bước 7.
 
 9. **`If` (`Nếu`)** → chạm vào ô đầu chọn **`Text` (`Văn bản`)** ở Bước 8 → điều kiện **`does not have any value` (`không có giá trị bất kỳ`)**:
+   - Bấm dấu **`×`** ở dòng **`Otherwise` (`Nếu không`)** để xóa nhánh thừa *(hoặc nhớ kéo 2 action dưới vào **giữa `If` và `Otherwise`**, tuyệt đối không thả dưới `Otherwise`)*.
    - **`Show Alert` (`Hiển thị cảnh báo`)**: nhập `Không nhận được kết quả từ a-Shell. Kiểm tra mạng hoặc xem a-Shell/ryo_video/last.log`
    - **`Stop This Shortcut` (`Dừng phím tắt này`)**
-   - *(Kéo vào bên trên **`End If` (`Kết thúc Nếu`)**)*
 
-10. **`If` (`Nếu`)** → **`Text` (`Văn bản`)** ở Bước 8 → **`begins with` (`bắt đầu bằng`)** → nhập `ERROR:`:
+10. **`If` (`Nếu`)** → nếu ô đầu tự điền sẵn `If Result` (`Kết quả Nếu`), chạm vào nó → bấm **`Clear` (`Xóa`)** rồi chọn **`Text` (`Văn bản`)** ở Bước 8 → **`begins with` (`bắt đầu bằng`)** → nhập `ERROR:`:
+    - Bấm **`×`** xóa dòng **`Otherwise` (`Nếu không`)** (hoặc kéo vào giữa `If` và `Otherwise`).
     - **`Show Alert` (`Hiển thị cảnh báo`)**: chèn biến **`Text` (`Văn bản`)** ở Bước 8
     - **`Stop This Shortcut` (`Dừng phím tắt này`)**
 
-11. **`If` (`Nếu`)** → **`Text` (`Văn bản`)** ở Bước 8 → **`begins with` (`bắt đầu bằng`)** → nhập `OK:`:
+11. **`If` (`Nếu`)** → chạm biến tự điền `If Result` (`Kết quả Nếu`) → **`Clear` (`Xóa`)** → chọn **`Text` (`Văn bản`)** ở Bước 8 → **`begins with` (`bắt đầu bằng`)** → nhập `OK:`:
+    - Bấm **`×`** xóa dòng **`Otherwise` (`Nếu không`)** (hoặc kéo vào giữa `If` và `Otherwise`).
     - **`Show Alert` (`Hiển thị cảnh báo`)**: chèn biến **`Text` (`Văn bản`)** ở Bước 8
     - **`Stop This Shortcut` (`Dừng phím tắt này`)**
 
-12. **`Split Text` (`Chia nhỏ văn bản`)** → chạm ô đầu chọn **`Text` (`Văn bản`)** ở Bước 8 → chia theo **`New Lines` (`Dòng mới`)**.
+12. **`Split Text` (`Chia nhỏ văn bản`)** → nếu ô đầu tự điền `If Result` (`Kết quả Nếu`), chạm vào nó → **`Clear` (`Xóa`)** → chọn **`Text` (`Văn bản`)** ở Bước 8 → chia theo **`New Lines` (`Dòng mới`)**.
 
 13. **`Repeat with Each` (`Lặp lại với từng mục`)** → lặp qua **`Split Text` (`Văn bản được chia nhỏ`)** ở Bước 12:
-    - *(Kéo các bước sau vào giữa `Repeat with Each` và `End Repeat`)*:
-    - **`If` (`Nếu`)**: **`Repeat Item` (`Mục lặp lại`)** `has any value` (`có giá trị bất kỳ`)
+    - *(Kéo toàn bộ các bước sau vào giữa `Repeat with Each` và `End Repeat`)*:
+    - **`If` (`Nếu`)**: **`Repeat Item` (`Mục lặp lại`)** `has any value` (`có giá trị bất kỳ`) → bấm **`×`** xóa dòng **`Otherwise` (`Nếu không`)** của `If` ngoài này *(hoặc đặt các bước dưới vào giữa `If` và `Otherwise`)*.
       - **`Get File`** *(chọn từ nhóm app **`a-Shell`**)* → ô **`File`** chèn **`Repeat Item` (`Mục lặp lại`)**, bấm **`>`** tắt **`Error If Not Found`**.
-      - **`If` (`Nếu`)**: chạm ô đầu → bấm `Select Variable / Chọn biến` → chọn **`Chosen Item` (`Mục đã chọn`)** từ Bước 2 → điều kiện **`begins with` (`bắt đầu bằng`)** → nhập `audio`
+      - **`If` (`Nếu`)**: chạm vào ô biến đầu (nếu tự điền `File` thì bấm **`Clear` (`Xóa`)** trước) → chọn **`Chosen Item` (`Mục đã chọn`)** từ Bước 2 → **chạm lại vào viên biến `Chosen Item` đó → đổi `Type` (`Loại`) sang `Text` (`Văn bản`)** → chọn điều kiện **`begins with` (`bắt đầu bằng`)** → nhập `audio`
         - **`Save File` (`Lưu tệp`)**: lưu **`File`** *(chọn biến **`File`** của `Get File` ngay trong vòng lặp)*
-      - **`Otherwise` (`Nếu không`)**
+      - **`Otherwise` (`Nếu không`)** *(giữ nguyên `Otherwise` ở `If` trong này)*
         - **`Save to Photo Album` (`Lưu vào album ảnh`)**: lưu **`File`** *(của `Get File` ngay trong vòng lặp)* vào `Recents` (`Gần đây`)
       - **`End If`**
     - **`End If`**

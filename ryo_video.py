@@ -722,7 +722,14 @@ def run_download(raw_input: str, mode: str) -> int:
 
     log = LogWriter(LOG_FILE)
     try:
-        log.write(f"Start Ryo Video | mode={mode} | shortcuts_dir={SHORTCUTS_DIR}")
+        log.write(f"Start Ryo Video | raw_mode={mode!r} | shortcuts_dir={SHORTCUTS_DIR}")
+
+        try:
+            mode = normalize_mode(mode)
+        except ValueError as exc:
+            log.write(f"Invalid mode: {exc}")
+            write_result([format_error_line(str(exc))])
+            return 1
 
         # Chế độ cập nhật thủ công 1 chạm từ menu Shortcut
         if mode == "update":
@@ -795,9 +802,12 @@ VALID_MODES = ("best", "1080", "720", "audio", "album", "update")
 
 def normalize_mode(raw_mode: str) -> str:
     """Cho phép truyền 'best' hoặc 'best - Video tốt nhất' từ List của Apple Shortcuts."""
-    token = (raw_mode or "best").strip().lower().split(" - ", 1)[0].split()[0]
+    cleaned = (raw_mode or "").strip().lower()
+    if not cleaned:
+        return "best"
+    token = re.split(r"[\s\-–—]+", cleaned, maxsplit=1)[0]
     if token not in VALID_MODES:
-        raise argparse.ArgumentTypeError(
+        raise ValueError(
             f"Chế độ không hợp lệ: {raw_mode!r}. Hợp lệ: {', '.join(VALID_MODES)}"
         )
     return token
@@ -807,7 +817,6 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Ryo Video local downloader for iOS a-Shell")
     parser.add_argument(
         "--mode",
-        type=normalize_mode,
         default="best",
         help="Chế độ: best, 1080, 720, audio (MP3/M4A), album (nhiều ảnh/slideshow), update (cập nhật ngay)",
     )
