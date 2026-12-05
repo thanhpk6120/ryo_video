@@ -717,8 +717,11 @@ def run_download(raw_input: str, mode: str) -> int:
     COOKIE_DIR.mkdir(parents=True, exist_ok=True)
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
 
-    # Xóa kết quả cũ ngay từ đầu để Shortcut không đọc nhầm file cũ nếu tiến trình bị crash
-    RESULT_FILE.unlink(missing_ok=True)
+    # Ghi sẵn lỗi mặc định vào RESULT_FILE để Get File của a-Shell luôn đọc được file nếu tiến trình crash giữa chừng
+    RESULT_FILE.write_text(
+        format_error_line("Không nhận được kết quả từ a-Shell. Kiểm tra mạng hoặc xem a-Shell/ryo_video/last.log"),
+        encoding="utf-8",
+    )
 
     log = LogWriter(LOG_FILE)
     try:

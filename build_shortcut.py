@@ -152,7 +152,8 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         "sh -c '"
         'R="${SHORTCUTS:-$HOME/Documents}/ryo_video_result.txt"; '
         'F="$HOME/Documents/ryo_video/ryo_video.py"; '
-        'rm -f "$R"; '
+        'mkdir -p "$(dirname "$R")"; '
+        'printf "%s\\n" "ERROR: Không nhận được kết quả từ a-Shell. Kiểm tra mạng hoặc xem a-Shell/ryo_video/last.log" > "$R"; '
         'if [ ! -s "$F" ]; then '
         'mkdir -p "$HOME/Documents/ryo_video/cookies" '
         '&& curl -fsSL "https://raw.githubusercontent.com/thanhpk6120/ryo_video/main/ryo_video.py" -o "$F.tmp" '
@@ -166,7 +167,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         'python3 "$F" --mode="'
     )
     shell_mid = '" --input-b64="'
-    shell_suffix = "; true\"' ; open shortcuts://"
+    shell_suffix = '"; true\' ; open shortcuts://'
 
     cmd_token = token_string(
         [
@@ -198,7 +199,7 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
         }
     )
 
-    # 7. a-Shell Get File (ryo_video_result.txt, tắt Error If Not Found)
+    # 7. a-Shell Get File (ryo_video_result.txt)
     uuid_res_file = new_uuid()
     actions.append(
         {
@@ -206,7 +207,6 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             "WFWorkflowActionParameters": {
                 "UUID": uuid_res_file,
                 "ShowWhenRun": False,
-                "errorIfNotFound": False,
                 "fileName": "ryo_video_result.txt",
             },
         }
@@ -401,7 +401,6 @@ def build_ryo_video_shortcut() -> Dict[str, Any]:
             "WFWorkflowActionParameters": {
                 "UUID": uuid_media_file,
                 "ShowWhenRun": False,
-                "errorIfNotFound": False,
                 "fileName": token_string([repeat_item_ref()["Value"]]),
             },
         }
